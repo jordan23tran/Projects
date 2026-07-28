@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jordan Tran — Aerospace Engineering Portfolio</title>
+<meta name="description" content="Jordan Tran — MIT Aerospace Engineering '29. Liquid propulsion, turbomachinery design, hands-on manufacturing.">
+<style>
+  /* ============ DESIGN TOKENS — change colors/fonts here ============ */
+  :root {
+    --bg: #fafbfc;
+    --surface: #ffffff;
+    --ink: #1a2332;          /* main text */
+    --ink-soft: #4a5568;     /* secondary text */
+    --accent: #1e5f8a;       /* steel blue — links, highlights */
+    --accent-soft: #e8f1f7;  /* pale blue — tag backgrounds */
+    --line: #e2e8f0;         /* borders */
+    --max-w: 1060px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
+
+  /* ============ NAV ============ */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; }
+  nav .brand { font-weight: 700; font-size: 1.05rem; color: var(--ink); }
+  nav ul { display: flex; gap: 26px; list-style: none; }
+  nav ul a { color: var(--ink-soft); font-size: .95rem; font-weight: 500; }
+  nav ul a:hover { color: var(--accent); text-decoration: none; }
+
+  /* ============ HERO ============ */
+  header.hero { padding: 88px 0 72px; background: linear-gradient(180deg, #f0f5f9 0%, var(--bg) 100%); }
+  .hero h1 { font-size: clamp(2.1rem, 5vw, 3rem); letter-spacing: -.02em; }
+  .hero .tagline { font-size: 1.2rem; color: var(--accent); font-weight: 600; margin-top: 6px; }
+  .hero p.lede { max-width: 640px; margin-top: 16px; color: var(--ink-soft); font-size: 1.05rem; }
+  .hero .links { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: .95rem;
+    background: var(--accent); color: #fff; border: 1px solid var(--accent);
+  }
+  .btn:hover { opacity: .9; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--accent); }
+
+  /* ============ SECTIONS ============ */
+  section { padding: 56px 0; }
+  section h2 {
+    font-size: 1.5rem; letter-spacing: -.01em; margin-bottom: 28px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  section h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  /* ============ PROJECT CARDS ============ */
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    overflow: hidden; display: flex; flex-direction: column;
+    transition: box-shadow .15s ease, transform .15s ease;
+  }
+  .card:hover { box-shadow: 0 8px 24px rgba(26,35,50,.08); transform: translateY(-2px); }
+  .card .thumb {
+    aspect-ratio: 4/3; background: linear-gradient(135deg, #dce8f2, #eef4f9);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent); font-weight: 600; font-size: .9rem;
+    /* contain, not cover: nothing gets cropped off a plot — color legends,
+       axis labels and scale bars stay in frame */
+    object-fit: contain; width: 100%;
+  }
+  img.thumb { display: block; background: #f2f6fa; cursor: zoom-in; }
+
+  /* ---- multi-image slideshow: .thumbs holds one or more .thumb images ---- */
+  .thumbs { position: relative; overflow: hidden; }
+  .thumbs .thumb { display: none; }
+  .thumbs div.thumb.active { display: flex; }
+  .thumbs img.thumb.active { display: block; }
+  .thumbs video.thumb.active { display: block; }
+
+  /* ---- videos: an uploaded clip, or an embedded YouTube / Vimeo player ---- */
+  video.thumb { background: #0c1219; }
+  .thumb.video-embed { padding: 0; background: #0c1219; }
+  .thumb.video-embed iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .th-prev, .th-next {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 4;
+    width: 30px; height: 30px; border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(26,35,50,.55); color: #fff; font-size: .95rem; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .th-prev { left: 8px; }
+  .th-next { right: 8px; }
+  .th-prev:hover, .th-next:hover { background: rgba(26,35,50,.85); }
+  .th-dots {
+    position: absolute; bottom: 8px; left: 0; right: 0; z-index: 4;
+    display: flex; justify-content: center; gap: 6px;
+  }
+  .th-dots span {
+    width: 8px; height: 8px; border-radius: 50%; cursor: pointer;
+    background: rgba(255,255,255,.7); border: 1px solid rgba(26,35,50,.35);
+  }
+  .th-dots span.on { background: var(--accent); border-color: var(--accent); }
+  .card .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .card h3 { font-size: 1.08rem; line-height: 1.35; }
+  .card .meta { font-size: .82rem; color: var(--ink-soft); font-weight: 500; }
+  .card p { font-size: .93rem; color: var(--ink-soft); flex: 1; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags span {
+    background: var(--accent-soft); color: var(--accent); font-size: .75rem; font-weight: 600;
+    padding: 3px 10px; border-radius: 999px;
+  }
+
+  /* ============ PROJECT FILES (PDF / PowerPoint attachments) ============ */
+  .docs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .docs:empty { display: none; }
+  .docs a.doc {
+    display: inline-flex; align-items: center; gap: 7px; max-width: 100%;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 11px; font-size: .82rem; font-weight: 600; color: var(--ink-soft);
+  }
+  .docs a.doc:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+  .docs a.doc::before {
+    content: attr(data-kind); flex: none;
+    font-size: .62rem; font-weight: 800; letter-spacing: .04em;
+    color: #fff; background: var(--ink-soft); border-radius: 4px; padding: 3px 5px;
+  }
+  .docs a.doc[data-kind="PDF"]::before { background: #c0392b; }
+  .docs a.doc[data-kind="PPT"]::before { background: #d35400; }
+  .docs .doc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ============ SKILLS ============ */
+  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; }
+  .skill-group { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .skill-group h3 { font-size: .95rem; color: var(--accent); margin-bottom: 10px; }
+  .skill-group ul { list-style: none; }
+  .skill-group li { font-size: .92rem; color: var(--ink-soft); padding: 3px 0; }
+
+  /* ============ CONTACT / FOOTER ============ */
+  #contact p { color: var(--ink-soft); max-width: 560px; }
+  #contact .links { margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--ink-soft); font-size: .85rem; }
+
+  /* ============ FULL-SIZE PHOTO VIEWER (click any project photo) ============ */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 200; cursor: zoom-out;
+    background: rgba(12,18,28,.9);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 40px 28px 28px;
+  }
+  #lightbox img {
+    max-width: 100%; max-height: calc(100% - 40px); object-fit: contain;
+    background: #fff; border-radius: 6px; box-shadow: 0 18px 50px rgba(0,0,0,.5);
+  }
+  #lightbox .lb-cap {
+    color: #e8eef4; font-size: .85rem; line-height: 1.5; max-width: 760px; text-align: center;
+  }
+  #lightbox .lb-close {
+    position: absolute; top: 14px; right: 18px; cursor: pointer;
+    width: 34px; height: 34px; border: none; border-radius: 50%;
+    background: rgba(255,255,255,.15); color: #fff; font-size: 1.1rem; line-height: 1;
+  }
+  #lightbox .lb-close:hover { background: rgba(255,255,255,.3); }
+
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { nav ul { gap: 16px; } section { padding: 40px 0; } }
+
+  /* ============ EDIT MODE (only appears locally / with ?edit in the URL) ============ */
+  #edit-toolbar {
+    position: fixed; right: 18px; bottom: 18px; z-index: 100;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  #et-row { display: flex; gap: 8px; }
+  #edit-toolbar button {
+    font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer;
+    padding: 9px 16px; border-radius: 8px; border: 1px solid var(--accent);
+    background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(26,35,50,.18);
+  }
+  #et-tools button { background: var(--surface); color: var(--accent); }
+  #edit-toolbar button:hover { opacity: .88; }
+  #et-hint, #et-note {
+    max-width: 340px; background: var(--ink); color: #fff; font-size: .8rem; line-height: 1.45;
+    padding: 10px 14px; border-radius: 10px; box-shadow: 0 4px 14px rgba(26,35,50,.25);
+  }
+  #et-note { background: var(--accent); }
+  body.editing [contenteditable="true"] {
+    outline: 1.5px dashed rgba(30,95,138,.45); outline-offset: 3px; border-radius: 2px; cursor: text;
+  }
+  body.editing [contenteditable="true"]:hover { outline-color: var(--accent); background: rgba(30,95,138,.05); }
+  body.editing [contenteditable="true"]:focus { outline: 2px solid var(--accent); }
+  body.editing .thumb { cursor: pointer; }
+  body.editing .thumb:hover { filter: brightness(.92); }
+  body.editing .card { position: relative; }
+  .card-del {
+    position: absolute; top: 8px; right: 8px; z-index: 5;
+    width: 26px; height: 26px; border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(26,35,50,.75); color: #fff; font-size: .8rem; line-height: 1;
+  }
+  .card-del:hover { background: #c0392b; }
+  .tags span.tag-add {
+    background: transparent; border: 1.5px dashed var(--accent); color: var(--accent);
+    font-weight: 700; cursor: pointer;
+  }
+  body.editing .docs { display: flex; }
+  .docs .doc-add {
+    display: inline-flex; align-items: center; font: inherit;
+    background: transparent; border: 1.5px dashed var(--accent); color: var(--accent);
+    border-radius: 8px; padding: 6px 11px; font-size: .82rem; font-weight: 700; cursor: pointer;
+  }
+  .docs .doc-add:hover { background: var(--accent-soft); }
+  .doc-del { cursor: pointer; color: var(--ink-soft); font-size: .72rem; flex: none; }
+  .doc-del:hover { color: #c0392b; }
+  .th-edit { position: absolute; top: 8px; left: 8px; z-index: 6; display: flex; gap: 6px; }
+  .th-edit button {
+    border: none; cursor: pointer; border-radius: 999px;
+    background: rgba(26,35,50,.75); color: #fff; font-size: .75rem; font-weight: 600;
+    padding: 5px 10px;
+  }
+  .th-edit button:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+
+
+
+
+
+<nav>
+  <div class="wrap">
+    <span class="brand">Jordan Tran</span>
+    <ul>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Jordan Tran</h1>
+    <div class="tagline">Aerospace Engineering at MIT · Class of 2029</div>
+    <p class="lede">
+      I design, build, and test propulsion and flight hardware — from hot-firing a liquid
+      rocket engine as lead test engineer to designing a cryogenic pump stage from first
+      principles and taking it through CFD.
+      I like problems where the analysis has to survive contact with real hardware.
+    </p>
+    <div class="links">
+      <a class="btn" href="#projects">View Projects</a>
+      <!-- Drop your resume PDF next to this file and keep the name below in sync -->
+      <a class="btn ghost" href="Jordan-Tran-Resume.pdf" target="_blank">Resume (PDF)</a>
+      <a class="btn ghost" href="mailto:Jt23@mit.edu">Email Me</a>
+    </div>
+  </div>
+</header>
+
+<section id="projects">
+  <div class="wrap">
+    <h2>Projects</h2>
+    <div class="grid">
+
+      <!-- ==================================================================
+           HOW TO ADD A PROJECT: copy one <article class="card"> block,
+           paste it anywhere in this grid, and edit the five parts:
+             1. thumbs — put one or more images inside <div class="thumbs">:
+                         <img class="thumb active" src="images/photo1.jpg" alt="...">
+                         <img class="thumb" src="images/photo2.jpg" alt="...">
+                         (mark exactly one "active"; with 2+ photos the card
+                         automatically becomes a slideshow with arrows + dots)
+             2. h3     — project title
+             3. meta   — org · role · dates
+             4. p      — 2–3 sentences: what you did + a number that proves it
+             5. tags   — tools/skills, 3–5 max
+             6. docs   — PDFs / PowerPoints for this project. Put the file in
+                         the "files" folder next to this page, then add a link:
+                         <a class="doc" data-kind="PDF" href="files/report.pdf"
+                            target="_blank"><span class="doc-name">Design Report</span></a>
+                         (data-kind is PDF or PPT — it sets the colored badge)
+           ================================================================== -->
+
+      <article class="card">
+        <div class="thumbs">
+          <img class="thumb" src="images/lox-pump-cfd-velocity.png" alt="Simerics CFD streamlines through the LOX pump impeller and volute, colored by velocity magnitude">
+          
+        <img class="thumb active" alt="Project photo" src="images/Static_Pressure.png"></div>
+        <div class="body">
+          <h3>Electric Pump-Fed Liquid Rocket Engine — 4,000 lbf</h3>
+          <div class="meta">Independent Design Project · Design &amp; Analysis · 2026</div>
+          <p>Designing a LOX / 90% ethanol engine fed by two independent electric pump pods
+             instead of a turbopump — 19.9 kW driving 3D-printed shrouded impellers, sized
+             to a 10 s burn on a $20,000 budget. CFD on the cryogenic stage returned a
+             146.2 psi rise at 72% efficiency, 1.2% under target and peaking on the duty
+             flow. All sizing runs from one Python model that refuses to publish a design
+             until every hard gate passes.</p>
+          <div class="tags"><span>Turbomachinery</span><span>CFD</span><span>CFturbo</span><span>Python</span><span>Cryogenics</span></div>
+          <div class="docs"></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumbs">
+          <img class="thumb active" alt="Project photo" src="images/Osiris_Engineiso.jpg">
+        <img class="thumb" alt="Project photo" src="images/Osiris_back.jpeg"><img class="thumb" alt="Project photo" src="images/Osiris_fluidsiso.jpeg"></div>
+        <div class="body">
+          <h3>Liquid Engine Hot-Fire Test Campaign</h3>
+          <div class="meta">MIT Rocket Team · Lead Test Engineer · 2025–Present</div>
+          <p><div>Authored the hot-fire standard operating procedure for the team's newest bi-propellant pressure-fed rocket engine, with operational pressures up to 2,100 psi and 600 lbf of thrust — detailing operational steps from purge through blowdown, failure procedures, and Go/No-Go criteria.</div><div><br>Conducted four hotfire test attempts at blueshift Aerospace’s test site using the SOP with a group of 5-10 team members.&nbsp;</div><div><br>Assembled fluid components of the test stand using NPT, Swagelok, flared, and O-ring fittings. Machined several components using the CNC lathe.</div></p>
+          <div class="tags"><span>Propulsion Test</span><span>Fluid Systems</span><span>SOP Authoring</span><span>CNC Machining</span></div>
+          <div class="docs"><a class="doc" data-kind="PDF" href="files/Osiris%20Hot%20Fire%20OFFICIAL%20SOP.pdf" target="_blank" rel="noopener"><span class="doc-name">Osiris Hot Fire OFFICIAL SOP</span></a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumbs"><img class="thumb" alt="Project photo" src="images/ansys_base2.png">
+          
+        <img class="thumb" alt="Project photo" src="images/ansys_pcm2.png"><img class="thumb" alt="Project photo" src="images/pi4basegeometry.png"><img class="thumb active" alt="Project photo" src="images/pi4pcm_geometry.png"></div>
+        <div class="body">
+          <h3>EgSA Internship Project</h3>
+          <div class="meta">EgSA · Engineering Intern · Summer 2026</div>
+          <p><div>Developed atmospheric models based on NRLMSIS 2.0 to deliver input values for SPARTA DSMC software, characterizing the 250 km altitude environment of a 36U satellite and generating the necessary input parameters for the ANSYS STK HPOP propagator.</div><div><br></div><div>Designed a phase-change-material heat sink for a Raspberry Pi 4 aboard the agency's next satellite using ANSYS, increasing operational time during peak computation by 4×.&nbsp;</div><div><br></div></p>
+          <div class="tags"><span>ANSYS Mechanical and STK</span><span>NRLMSIS</span><span>VLEO 36U Satellite</span></div>
+          <div class="docs"></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumbs">
+          <img class="thumb active" alt="Project photo" src="images/maslab_cadiso.png">
+        <img class="thumb" alt="Project photo" src="images/maslab_cadfront.png"><img class="thumb" alt="Project photo" src="images/Maslab_realbackiso-2.jpg"><div class="thumb video-embed"><iframe src="https://www.youtube.com/embed/DeZ5YecVi3U" title="Project video" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen=""></iframe></div><video class="thumb" controls="" preload="metadata" playsinline="" src="files/maslab_robot_dormroom.MOV"></video></div>
+        <div class="body">
+          <h3>Autonomous Robot — MASLab</h3>
+          <div class="meta">MIT Mobile Autonomous Systems Lab · Lead Hardware Engineer · Jan 2026</div>
+          <p>Designed and manufactured a fully autonomous robot in four weeks —
+             CNC-machined elevator rails, 3D-printed sensor mounts, laser-cut structural
+             panels — placing 3rd of 12 teams.</p>
+          <div class="tags"><span>Mechatronics</span><span>CNC</span><span>Rapid Prototyping</span></div>
+          <div class="docs"></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumbs">
+          <img class="thumb" alt="Project photo" src="images/boom_designiso.jpg">
+        <img class="thumb" alt="Project photo" src="images/deconstructed_tapemeasure.jpg"><video class="thumb active" controls="" preload="metadata" playsinline="" src="files/Boom_deployment.mov"></video></div>
+        <div class="body">
+          <h3>Magnetometer STEM Boom for Oasis-1</h3>
+          <div class="meta">Blue Origin Momentum Program · Hardware Engineer · Jan 2026</div>
+          <p>Prototyped a deployable STEM boom in four weeks on a $1,000 budget to
+             extend a 200 g magnetometer 1 m from Blue Origin's Oasis-1 satellite.
+             Three design iterations, each driven by physical test feedback.</p>
+          <div class="tags"><span>Spacecraft Mechanisms</span><span>3D Printing</span><span>Design for Manufacture</span></div>
+          <div class="docs"><a class="doc" data-kind="PPT" href="files/Magnetic%20Moment(um)%20Proposal.pptx" target="_blank" rel="noopener"><span class="doc-name">Magnetic Moment(um) Proposal</span></a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumbs">
+          <img class="thumb" alt="Project photo" src="images/Mercury%20Isometric%20View.png">
+        <img class="thumb" alt="Project photo" src="images/Mercury%20Forest%20Background.png"><img class="thumb" alt="Project photo" src="images/Isometric_new-removebg-preview.png"><img class="thumb active" alt="Project photo" src="images/Sensor_Exploded_New-removebg-preview.png"></div>
+        <div class="body">
+          <h3>Championship UAV Design — RWDC</h3>
+          <div class="meta">Real World Design Challenge · Project Manager · 2021–2025</div>
+          <p>Managed a team of 10 through 9-month design cycles, delivering complete UAV
+             design packages that won 1st place at internationals twice (2023, 2024) and
+             2nd at nationals (2025). SolidWorks modeling and CFD for design validation.</p>
+          <div class="tags"><span>UAV Design</span><span>SolidWorks</span><span>CFD</span><span>Team Leadership</span></div>
+          <div class="docs"><a class="doc" data-kind="PDF" href="files/2025%20U.S.%20Nevada%20Rancho%20High%20School%20Rancho%20RamJets%20National%20Notebook.pdf" target="_blank" rel="noopener"><span class="doc-name">2025 U.S. Nevada Rancho High School Rancho RamJets National Notebook</span></a><a class="doc" data-kind="PPT" href="files/2025%20RWDC%20National%20Challenge%20Presentation.pptx" target="_blank" rel="noopener"><span class="doc-name">2025 RWDC National Challenge Presentation</span></a><a class="doc" data-kind="PDF" href="files/2024%20U.S%20Nevada%20Rancho%20High%20School%20Rancho%20RamJets%20National%20Notebook.pdf" target="_blank" rel="noopener"><span class="doc-name">2024 U.S Nevada Rancho High School Rancho RamJets National Notebook</span></a><a class="doc" data-kind="PPT" href="files/2024%20RWDC%20National%20Challenge%20Presentation%20RamJets%20(1).pptx" target="_blank" rel="noopener"><span class="doc-name">2024 RWDC National Challenge Presentation RamJets (1)</span></a></div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <h2>Skills</h2>
+    <div class="skills">
+      <div class="skill-group">
+        <h3>CAD &amp; Design</h3>
+        <ul><li>SolidWorks (incl. CAM)</li><li>Siemens NX</li><li>Onshape</li></ul>
+      </div>
+      <div class="skill-group">
+        <h3>Analysis &amp; Programming</h3>
+        <ul><li>Python · MATLAB · Simulink</li><li>RocketCEA · CoolProp · Cantera</li><li>CFD · Arduino</li></ul>
+      </div>
+      <div class="skill-group">
+        <h3>Manufacturing</h3>
+        <ul><li>CNC milling · manual lathe</li><li>FDM / SLA 3D printing</li><li>Waterjet · laser cutting</li></ul>
+      </div>
+      <div class="skill-group">
+        <h3>Test &amp; Operations</h3>
+        <ul><li>Hot-fire test operations</li><li>SOP &amp; abort-procedure authoring</li><li>High-pressure fluid systems</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p>The fastest way to reach me is email. I'm happy to talk propulsion, hardware,
+       internships, or anything on this page in more detail.</p>
+    <div class="links">
+      <a class="btn" href="mailto:Jt23@mit.edu">Jt23@mit.edu</a>
+      <!-- Add your LinkedIn / GitHub when ready:
+      <a class="btn ghost" href="https://www.linkedin.com/in/YOURNAME" target="_blank">LinkedIn</a>
+      <a class="btn ghost" href="https://github.com/YOURUSERNAME" target="_blank">GitHub</a>
+      -->
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© 2026 Jordan Tran · Cambridge, MA</div>
+</footer>
+
+<!-- ============ PROJECT PHOTO SLIDESHOWS ============
+     Runs for every visitor. Any card whose .thumbs box holds 2+ photos gets
+     prev/next arrows and dots automatically; single-photo cards stay plain.
+-->
+<script>
+window.initSliders = function () {
+  document.querySelectorAll('.thumbs').forEach(function (box) {
+    box.querySelectorAll('.th-prev, .th-next, .th-dots').forEach(function (el) { el.remove(); });
+    var imgs = Array.prototype.slice.call(box.querySelectorAll('.thumb'));
+    if (!imgs.length) return;
+    var active = box.querySelector('.thumb.active') || imgs[0];
+    imgs.forEach(function (t) { t.classList.remove('active'); });
+    active.classList.add('active');
+    if (imgs.length < 2) return;
+
+    var dots = document.createElement('div');
+    dots.className = 'th-dots';
+    imgs.forEach(function (t, i) {
+      var d = document.createElement('span');
+      d.title = 'Photo ' + (i + 1);
+      d.onclick = function () { show(i); };
+      dots.appendChild(d);
+    });
+
+    var cur = imgs.indexOf(active);
+    function show(i) {
+      cur = (i + imgs.length) % imgs.length;
+      imgs.forEach(function (t, j) { t.classList.toggle('active', j === cur); });
+      Array.prototype.forEach.call(dots.children, function (d, j) { d.classList.toggle('on', j === cur); });
+    }
+
+    function arrow(cls, label, step) {
+      var b = document.createElement('button');
+      b.className = cls;
+      b.type = 'button';
+      b.innerHTML = step < 0 ? '&#10094;' : '&#10095;';
+      b.setAttribute('aria-label', label);
+      b.onclick = function () { show(cur + step); };
+      box.appendChild(b);
+    }
+    arrow('th-prev', 'Previous photo', -1);
+    arrow('th-next', 'Next photo', 1);
+    box.appendChild(dots);
+    show(cur);
+  });
+};
+window.initSliders();
+
+/* ---- click a project photo to open it full size (CFD legends, labels) ----
+   Skipped while the page editor is on, where clicking a photo replaces it. */
+(function () {
+  function close() {
+    var lb = document.getElementById('lightbox');
+    if (lb) lb.remove();
+  }
+  document.addEventListener('click', function (e) {
+    if (document.body.classList.contains('editing')) return;
+    var img = e.target.closest ? e.target.closest('img.thumb') : null;
+    if (!img) return;
+
+    var lb = document.createElement('div');
+    lb.id = 'lightbox';
+    var big = document.createElement('img');
+    big.src = img.src;
+    big.alt = img.alt || '';
+    lb.appendChild(big);
+    if (img.alt) {
+      var cap = document.createElement('div');
+      cap.className = 'lb-cap';
+      cap.textContent = img.alt;
+      lb.appendChild(cap);
+    }
+    var x = document.createElement('button');
+    x.className = 'lb-close';
+    x.type = 'button';
+    x.innerHTML = '&#10005;';
+    x.setAttribute('aria-label', 'Close');
+    lb.appendChild(x);
+    lb.onclick = close;
+    document.body.appendChild(lb);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>
+
+<!-- ============ PAGE EDITOR ============
+     Built-in editing tool. The "Edit page" button only appears when you open
+     this file directly (file://), on localhost, or with ?edit added to the
+     URL — visitors to your published site never see it.
+
+     Best way to open it: double-click "Edit Portfolio.bat". That starts the
+     little local helper (edit-portfolio.py), and then Save writes index.html
+     straight to disk and copies photos, videos and documents into the folder
+     for you. Opening index.html directly still works — saving just falls back
+     to the browser's save dialog, or a download you drop over the old file.
+
+     How to use:
+       1. Click "Edit page" (bottom-right corner).
+       2. Click any text and type. Click a project image box to upload a photo,
+          or use "+ photo" / "+ video" / "− remove" on it — projects with
+          several items get a slideshow automatically.
+       3. "+ video" takes a YouTube or Vimeo link (embedded player), or a clip
+          from your computer, which lives in the "files" folder.
+       4. Click "+ file" on a project to attach a PDF or PowerPoint, also kept
+          in the "files" folder.
+       5. Double-click a button or nav link to change where it points.
+       6. Click "Save" when done, then upload the changed files to GitHub to
+          update the live site.
+     Edits also autosave in your browser, so a refresh won't lose work.
+-->
+<script>
+(function () {
+  var SHOW = location.protocol === 'file:' ||
+             /^(localhost|127\.)/.test(location.hostname) ||
+             /[?&]edit/.test(location.search);
+  if (!SHOW) return;
+
+  var KEY = 'portfolio-edits';
+  var editing = false;
+  var pendingThumb = null;  /* .thumb being replaced by an upload */
+  var pendingAdd = null;    /* .thumbs box a new photo is being added to */
+  var pendingDocs = null;   /* .docs box a PDF / PowerPoint is being added to */
+  var pendingVideo = null;  /* .thumbs box a video is being added to */
+
+  var DOC_DIR = 'files/';   /* folder (next to index.html) holding PDFs, decks, video */
+
+  /* ---- local save helper ("Edit Portfolio.bat") ----
+     When the page is served by edit-portfolio.py, Save writes index.html
+     straight to disk and uploaded files are copied into the folder. Opening
+     index.html directly still works — it just falls back to a download. */
+  var helper = false;
+
+  if (/^https?:$/.test(location.protocol)) {
+    fetch('__alive').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      helper = !!(j && j.ok);
+      var b = document.getElementById('et-save');
+      if (helper && b) {
+        b.textContent = 'Save to file';
+        b.title = 'Writes index.html directly — nothing to download or replace';
+      }
+    }).catch(function () {});
+  }
+
+  function uploadFile(f, dir) {
+    if (!helper) return Promise.resolve(null);
+    return fetch('__upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/octet-stream',
+        'X-Filename': f.name.replace(/[^\x20-\x7E]/g, '-'),
+        'X-Dir': dir
+      },
+      body: f
+    }).then(function (r) { return r.json(); })
+      .then(function (j) { return j && j.ok ? j.path : null; })
+      .catch(function () { return null; });
+  }
+
+  var EDITABLE = [
+    'nav .brand', 'nav ul a',
+    '.hero h1', '.hero .tagline', '.hero .lede', '.hero .links a',
+    'section h2', '.card h3', '.card .meta', '.card .body p',
+    '.tags > span:not(.tag-add)', '.docs .doc-name',
+    '.skill-group h3', '.skill-group ul',
+    '#contact p', '#contact .links a',
+    'footer .wrap'
+  ].join(', ');
+
+  /* ---- restore any unsaved browser edits ---- */
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) {}
+  if (stored) { document.body.innerHTML = stored; window.initSliders(); }
+
+  /* ---- toolbar ---- */
+  var bar = document.createElement('div');
+  bar.id = 'edit-toolbar';
+  bar.innerHTML =
+    '<div id="et-hint" hidden>Click any text to edit it. Click a project photo to replace ' +
+    'it, or use <b>+ photo</b> / <b>+ video</b> to add media (several become a slideshow; ' +
+    'videos can be a YouTube or Vimeo link, or your own clip). <b>+ file</b> attaches a PDF ' +
+    'or PowerPoint. Double-click a button or nav link to change its URL. Edits autosave in ' +
+    'this browser; <b>Save</b> makes them permanent.</div>' +
+    '<div id="et-note" hidden></div>' +
+    '<div id="et-row">' +
+      '<span id="et-tools" hidden>' +
+        '<button id="et-add" type="button">+ Add project</button>' +
+        '<button id="et-save" type="button">Save HTML</button>' +
+        '<button id="et-reset" type="button">Reset</button>' +
+      '</span>' +
+      '<button id="et-toggle" type="button">&#9998; Edit page</button>' +
+    '</div>';
+  document.body.appendChild(bar);
+
+  var fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = 'image/*';
+  fileInput.hidden = true;
+  document.body.appendChild(fileInput);
+
+  var docInput = document.createElement('input');
+  docInput.type = 'file';
+  docInput.accept = '.pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,' +
+                    'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+  docInput.hidden = true;
+  document.body.appendChild(docInput);
+
+  var vidInput = document.createElement('input');
+  vidInput.type = 'file';
+  vidInput.accept = 'video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v';
+  vidInput.hidden = true;
+  document.body.appendChild(vidInput);
+
+  function $(id) { return document.getElementById(id); }
+  function note(msg) { $('et-note').hidden = false; $('et-note').textContent = msg; }
+
+  if (stored) note('Restored unsaved edits from this browser — Save HTML to keep them, Reset to discard.');
+
+  /* ---- per-card delete buttons ---- */
+  function cardButtons(on) {
+    document.querySelectorAll('.card').forEach(function (c) {
+      var d = c.querySelector('.card-del');
+      if (on && !d) {
+        d = document.createElement('button');
+        d.className = 'card-del';
+        d.type = 'button';
+        d.textContent = '✕';
+        d.title = 'Delete this project';
+        d.onclick = function () {
+          if (confirm('Delete this project card?')) { c.remove(); autosave(); }
+        };
+        c.appendChild(d);
+      } else if (!on && d) { d.remove(); }
+    });
+  }
+
+  /* ---- "+" chip to add tags ---- */
+  function tagButtons(on) {
+    document.querySelectorAll('.tags').forEach(function (t) {
+      var b = t.querySelector('.tag-add');
+      if (on && !b) {
+        b = document.createElement('span');
+        b.className = 'tag-add';
+        b.textContent = '+';
+        b.title = 'Add a tag';
+        b.onclick = function () {
+          var s = document.createElement('span');
+          s.textContent = 'New tag';
+          s.setAttribute('contenteditable', 'true');
+          t.insertBefore(s, b);
+          var r = document.createRange();
+          r.selectNodeContents(s);
+          var sel = getSelection();
+          sel.removeAllRanges();
+          sel.addRange(r);
+          s.focus();
+          autosave();
+        };
+        t.appendChild(b);
+      } else if (!on && b) { b.remove(); }
+    });
+  }
+
+  /* ---- "+ file" chip to attach a PDF / PowerPoint to a project ---- */
+  function docKind(name) {
+    var ext = (name.split('.').pop() || '').toLowerCase();
+    if (ext === 'pdf') return 'PDF';
+    if (ext === 'ppt' || ext === 'pptx' || ext === 'ppsx') return 'PPT';
+    return '';
+  }
+
+  function docButtons(on) {
+    /* cards made before file attachments existed (or restored from an older
+       browser autosave) have no .docs box — give them one */
+    if (on) {
+      document.querySelectorAll('.card .body').forEach(function (body) {
+        if (body.querySelector('.docs')) return;
+        var box = document.createElement('div');
+        box.className = 'docs';
+        body.appendChild(box);
+      });
+    }
+    document.querySelectorAll('.docs').forEach(function (box) {
+      var b = box.querySelector('.doc-add');
+      if (on && !b) {
+        b = document.createElement('button');
+        b.className = 'doc-add';
+        b.type = 'button';
+        b.textContent = '+ file';
+        b.title = 'Attach a PDF or PowerPoint to this project';
+        b.onclick = function () { pendingDocs = box; docInput.click(); };
+        box.appendChild(b);
+      } else if (!on && b) { b.remove(); }
+
+      box.querySelectorAll('a.doc').forEach(function (a) {
+        /* dragging the link would fight with selecting its text while editing */
+        if (on) a.setAttribute('draggable', 'false');
+        else a.removeAttribute('draggable');
+        var x = a.querySelector('.doc-del');
+        if (on && !x) {
+          x = document.createElement('span');
+          x.className = 'doc-del';
+          x.textContent = '✕';
+          x.title = 'Remove this file';
+          x.onclick = function (e) { e.stopPropagation(); a.remove(); autosave(); };
+          a.appendChild(x);
+        } else if (!on && x) { x.remove(); }
+      });
+    });
+  }
+
+  /* ---- videos: YouTube / Vimeo links, or a clip kept in the files folder ---- */
+  function embedURL(u) {
+    var yt = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/i);
+    if (yt) return 'https://www.youtube.com/embed/' + yt[1];
+    var vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+    if (vm) return 'https://player.vimeo.com/video/' + vm[1];
+    return null;
+  }
+
+  /* drop a photo/video into a project's media box and show it */
+  function placeMedia(box, el) {
+    el.classList.add('thumb');
+    var have = box.querySelectorAll('.thumb');
+    /* if the only "photo" is the placeholder box, swap it out instead */
+    if (have.length === 1 && have[0].matches('div.thumb:not(.video-embed)') && !have[0].firstElementChild) {
+      have[0].replaceWith(el);
+    } else {
+      box.insertBefore(el, box.querySelector('.th-prev, .th-next, .th-dots, .th-edit'));
+    }
+    box.querySelectorAll('.thumb').forEach(function (t) { t.classList.remove('active'); });
+    el.classList.add('active');
+    window.initSliders();
+    applyEditable(editing);
+    autosave();
+  }
+
+  function addVideo(box) {
+    var url = prompt('Paste a YouTube or Vimeo link for this project.\n\n' +
+                     'Or leave this box empty and click OK to pick a video file ' +
+                     'from your computer instead.', '');
+    if (url === null) return;
+    url = url.trim();
+    if (!url) { pendingVideo = box; vidInput.click(); return; }
+
+    var src = embedURL(url);
+    if (!src) { note("That doesn't look like a YouTube or Vimeo link — nothing added."); return; }
+    var wrap = document.createElement('div');
+    wrap.className = 'thumb video-embed';
+    var frame = document.createElement('iframe');
+    frame.src = src;
+    frame.title = 'Project video';
+    frame.loading = 'lazy';
+    frame.setAttribute('allow', 'accelerometer; encrypted-media; picture-in-picture; fullscreen');
+    frame.setAttribute('allowfullscreen', '');
+    wrap.appendChild(frame);
+    placeMedia(box, wrap);
+    note('Video embedded. It plays right in the card, on your site and anywhere you share it.');
+  }
+
+  vidInput.onchange = function () {
+    var f = vidInput.files[0];
+    var box = pendingVideo;
+    pendingVideo = null;
+    vidInput.value = '';
+    if (!f || !box) return;
+
+    var v = document.createElement('video');
+    v.className = 'thumb';
+    v.controls = true;
+    v.preload = 'metadata';
+    v.setAttribute('playsinline', '');
+    note('Adding "' + f.name + '"…');
+    uploadFile(f, 'files').then(function (path) {
+      if (path) {
+        v.src = encodeURI(path);
+        note('Copied ' + path + ' into the portfolio folder and added it to this project.');
+      } else {
+        v.src = DOC_DIR + encodeURIComponent(f.name);
+        note('Linked "' + f.name + '". Copy that file into the "files" folder next to index.html ' +
+             'so it plays. (Opening the site through "Edit Portfolio.bat" copies files for you.)');
+      }
+      placeMedia(box, v);
+    });
+  };
+
+  /* ---- "+ photo" / "+ video" / "− remove" controls on each media box ---- */
+  function thumbEditButtons(on) {
+    document.querySelectorAll('.thumbs').forEach(function (box) {
+      var t = box.querySelector('.th-edit');
+      if (on && !t) {
+        t = document.createElement('div');
+        t.className = 'th-edit';
+        var add = document.createElement('button');
+        add.type = 'button';
+        add.textContent = '+ photo';
+        add.title = 'Add another photo to this project';
+        add.onclick = function () {
+          pendingThumb = null;
+          pendingAdd = box;
+          fileInput.click();
+        };
+        var vid = document.createElement('button');
+        vid.type = 'button';
+        vid.textContent = '+ video';
+        vid.title = 'Add a video: a YouTube / Vimeo link, or a clip from your computer';
+        vid.onclick = function () { addVideo(box); };
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '− remove';
+        del.title = 'Remove the photo or video currently shown';
+        del.onclick = function () {
+          var cur = box.querySelector('.thumb.active');
+          if (!cur || !confirm('Remove this photo?')) return;
+          cur.remove();
+          if (!box.querySelector('.thumb')) {
+            var ph = document.createElement('div');
+            ph.className = 'thumb active';
+            ph.textContent = 'Photo / render coming soon';
+            box.insertBefore(ph, box.firstChild);
+          }
+          window.initSliders();
+          applyEditable(true);
+          autosave();
+        };
+        t.appendChild(add);
+        t.appendChild(vid);
+        t.appendChild(del);
+        box.appendChild(t);
+      } else if (!on && t) { t.remove(); }
+    });
+  }
+
+  function applyEditable(on) {
+    document.querySelectorAll(EDITABLE).forEach(function (el) {
+      if (on) el.setAttribute('contenteditable', 'true');
+      else el.removeAttribute('contenteditable');
+    });
+    document.querySelectorAll('.thumb').forEach(function (t) {
+      /* videos aren't click-to-replace — their controls need the clicks */
+      if (on && !t.matches('video.thumb, .video-embed')) t.setAttribute('title', 'Click to upload a photo');
+      else t.removeAttribute('title');
+    });
+    cardButtons(on);
+    tagButtons(on);
+    docButtons(on);
+    thumbEditButtons(on);
+  }
+
+  function setEdit(on) {
+    editing = on;
+    document.body.classList.toggle('editing', on);
+    applyEditable(on);
+    $('et-tools').hidden = !on;
+    $('et-hint').hidden = !on;
+    $('et-toggle').innerHTML = on ? 'Done' : '&#9998; Edit page';
+    if (!on) $('et-note').hidden = true;
+  }
+
+  /* ---- add a new project card ---- */
+  function addProject() {
+    var card = document.createElement('article');
+    card.className = 'card';
+    card.innerHTML =
+      '<div class="thumbs"><div class="thumb active">Photo / render coming soon</div></div>' +
+      '<div class="body">' +
+        '<h3>New Project Title</h3>' +
+        '<div class="meta">Organization · Role · Year</div>' +
+        '<p>Describe what you did and one number that proves it.</p>' +
+        '<div class="tags"><span>Tag 1</span><span>Tag 2</span></div>' +
+        '<div class="docs"></div>' +
+      '</div>';
+    document.querySelector('#projects .grid').appendChild(card);
+    applyEditable(true);
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    autosave();
+  }
+
+  /* ---- a copy of the page without any editor UI in it ---- */
+  function cleanBody() {
+    var clone = document.body.cloneNode(true);
+    clone.classList.remove('editing');
+    clone.querySelectorAll('#edit-toolbar, #lightbox, .tag-add, .doc-add, .doc-del, .card-del, .th-edit, .th-prev, .th-next, .th-dots').forEach(function (el) { el.remove(); });
+    clone.querySelectorAll('input[type="file"][hidden]').forEach(function (el) { el.remove(); });
+    clone.querySelectorAll('[contenteditable]').forEach(function (el) { el.removeAttribute('contenteditable'); });
+    clone.querySelectorAll('.thumb[title]').forEach(function (el) { el.removeAttribute('title'); });
+    clone.querySelectorAll('a.doc[draggable]').forEach(function (el) { el.removeAttribute('draggable'); });
+    return clone;
+  }
+
+  var saveTimer;
+  function autosave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try { localStorage.setItem(KEY, cleanBody().innerHTML); } catch (e) {}
+    }, 400);
+  }
+
+  /* ---- saving ----
+     Three routes, best first:
+       1. the local helper (Edit Portfolio.bat) writes index.html in place;
+       2. the browser's own save-to-file dialog, pointed at index.html;
+       3. a plain download you drop over the old file.                        */
+
+  function buildHTML() {
+    return '<!DOCTYPE html>\n<html lang="en">\n' + document.head.outerHTML +
+           '\n<body>\n\n' + cleanBody().innerHTML + '\n\n</body>\n</html>\n';
+  }
+
+  function forget() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+  function saveViaHelper(html) {
+    if (!helper) return Promise.resolve(false);
+    return fetch('__save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/html;charset=utf-8' },
+      body: html
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return !!(j && j.ok); })
+      .catch(function () { return false; });
+  }
+
+  var fileHandle = null;   /* remembered so later saves don't re-ask */
+
+  function saveViaPicker(html) {
+    if (!window.showSaveFilePicker) return Promise.resolve('unsupported');
+    return Promise.resolve()
+      .then(function () {
+        if (fileHandle) return fileHandle;
+        return window.showSaveFilePicker({
+          suggestedName: 'index.html',
+          types: [{ description: 'Web page', accept: { 'text/html': ['.html'] } }]
+        }).then(function (h) { fileHandle = h; return h; });
+      })
+      .then(function (h) { return h.createWritable(); })
+      .then(function (w) { return w.write(html).then(function () { return w.close(); }); })
+      .then(function () { return 'saved'; })
+      .catch(function (err) {
+        fileHandle = null;
+        return err && err.name === 'AbortError' ? 'cancelled' : 'unsupported';
+      });
+  }
+
+  function downloadHTML(html) {
+    var blob = new Blob([html], { type: 'text/html' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'index.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    /* revoking immediately can cancel the download before it starts */
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+
+  function saveHTML() {
+    var html = buildHTML();
+
+    saveViaHelper(html).then(function (ok) {
+      if (ok) {
+        forget();
+        note('Saved — index.html on disk is up to date. The previous version is ' +
+             'in the .backups folder. Upload it to GitHub when you want the live site updated.');
+        return;
+      }
+      return saveViaPicker(html).then(function (result) {
+        if (result === 'saved') {
+          forget();
+          note('Saved to the file you picked — no replacing needed. Next save goes to the same file.');
+          return;
+        }
+        if (result === 'cancelled') { note('Save cancelled — nothing was written.'); return; }
+        downloadHTML(html);
+        forget();
+        note('Downloaded index.html — replace the old file with it to keep your changes. ' +
+             'To skip that step in future, open the site through "Edit Portfolio.bat" ' +
+             'and this button writes the file directly.');
+      });
+    });
+  }
+
+  /* ---- wire up the toolbar ---- */
+  $('et-toggle').onclick = function () { setEdit(!editing); };
+  $('et-add').onclick = addProject;
+  $('et-save').onclick = saveHTML;
+  $('et-reset').onclick = function () {
+    if (confirm('Discard all edits made in this browser and reload the original file?')) {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      location.reload();
+    }
+  };
+
+  /* ---- editing behaviors (event delegation, so new cards work too) ---- */
+  document.addEventListener('click', function (e) {
+    if (!editing) return;
+    var a = e.target.closest('a');
+    if (a && !bar.contains(a)) e.preventDefault();
+    var t = e.target.closest('.thumb');
+    if (t && !t.matches('video.thumb, .video-embed')) { pendingThumb = t; pendingAdd = null; fileInput.click(); }
+  }, true);
+
+  document.addEventListener('dblclick', function (e) {
+    if (!editing) return;
+    var a = e.target.closest('a');
+    if (!a || bar.contains(a)) return;
+    var url = prompt('Where should this link point?\n(e.g. mailto:you@mit.edu, resume.pdf, https://…)', a.getAttribute('href'));
+    if (url) { a.setAttribute('href', url); autosave(); }
+  });
+
+  /* Photos go into images/ when the save helper is running; without it they're
+     embedded in the page, so a lone index.html still shows every picture. */
+  function photoSource(f) {
+    return uploadFile(f, 'images').then(function (path) {
+      if (path) return encodeURI(path);
+      return new Promise(function (resolve) {
+        var r = new FileReader();
+        r.onload = function () { resolve(r.result); };
+        r.readAsDataURL(f);
+      });
+    });
+  }
+
+  fileInput.onchange = function () {
+    var f = fileInput.files[0];
+    var box = pendingAdd, target = pendingThumb;
+    pendingAdd = null;
+    pendingThumb = null;
+    fileInput.value = '';
+    if (!f || (!box && !target)) return;
+
+    photoSource(f).then(function (src) {
+      if (box) {
+        /* "+ photo": append a new image and make it the one shown */
+        var el = document.createElement('img');
+        el.className = 'thumb';
+        el.alt = 'Project photo';
+        el.src = src;
+        placeMedia(box, el);
+        return;
+      }
+      /* click on a photo: replace it */
+      var img = target;
+      if (img.tagName !== 'IMG') {
+        var rep = document.createElement('img');
+        rep.className = img.className;
+        rep.alt = 'Project photo';
+        img.replaceWith(rep);
+        img = rep;
+      }
+      img.src = src;
+      if (editing) img.setAttribute('title', 'Click to upload a photo');
+      autosave();
+    });
+  };
+
+  /* ---- attaching a PDF / PowerPoint ----
+     With the save helper running the file is copied into files/ for you;
+     without it the link points at files/<filename> and you put it there. */
+  docInput.onchange = function () {
+    var f = docInput.files[0];
+    var box = pendingDocs;
+    pendingDocs = null;
+    docInput.value = '';
+    if (!f || !box) return;
+
+    var kind = docKind(f.name);
+    if (!kind) { note('Only PDF (.pdf) and PowerPoint (.ppt, .pptx) files can be attached.'); return; }
+
+    note('Attaching "' + f.name + '"…');
+    uploadFile(f, 'files').then(function (path) {
+      var a = document.createElement('a');
+      a.className = 'doc';
+      a.setAttribute('data-kind', kind);
+      a.href = encodeURI(path || DOC_DIR + f.name);
+      a.target = '_blank';
+      a.rel = 'noopener';
+      var label = document.createElement('span');
+      label.className = 'doc-name';
+      label.textContent = f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+      a.appendChild(label);
+      box.insertBefore(a, box.querySelector('.doc-add'));
+
+      applyEditable(editing);
+      autosave();
+      note(path
+        ? 'Copied ' + path + ' into the portfolio folder and attached it. Click the label to rename it.'
+        : 'Linked "' + f.name + '". Copy that file into the "files" folder next to index.html ' +
+          '(and upload the folder with the site) so the link works. Click the label to rename it.');
+    });
+  };
+
+  /* single-line fields: Enter shouldn't insert line breaks */
+  document.addEventListener('keydown', function (e) {
+    if (!editing || e.key !== 'Enter') return;
+    if (e.target.closest && e.target.isContentEditable && !e.target.closest('p, ul')) e.preventDefault();
+  });
+
+  /* tags emptied out get removed */
+  document.addEventListener('focusout', function (e) {
+    if (!editing || !e.target.matches) return;
+    if (e.target.matches('.tags > span:not(.tag-add)') && !e.target.textContent.trim()) {
+      e.target.remove();
+      autosave();
+    }
+  });
+
+  document.addEventListener('input', function () { if (editing) autosave(); });
+})();
+</script>
+
+
+
+
+
+
+
+
+
+</body>
+</html>
